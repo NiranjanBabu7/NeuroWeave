@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NeuroWeave Static UI</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  textarea { width: 100%; height: 80px; margin-bottom: 10px; }
+  button { margin-right: 10px; padding: 10px 15px; }
+  pre { background: #f4f4f4; padding: 15px; min-height: 80px; }
+</style>
+</head>
+<body>
+
+<h1>NeuroWeave Static UI</h1>
+
+<textarea id="humanQuery" placeholder="Type message to communicate with species..."></textarea><br/>
+
+<button id="translateBtn">Translate Species Signals → Human</button>
+<button id="generateBtn">Generate Species Signal ← Human</button>
+
+<h2>Translation Output:</h2>
+<pre id="translationOutput"></pre>
+
+<h2>Species Signal Output:</h2>
+<pre id="speciesSignalOutput"></pre>
+
+<script>
+  const translateBtn = document.getElementById('translateBtn');
+  const generateBtn = document.getElementById('generateBtn');
+  const humanQueryInput = document.getElementById('humanQuery');
+  const translationOutput = document.getElementById('translationOutput');
+  const speciesSignalOutput = document.getElementById('speciesSignalOutput');
+
+  translateBtn.addEventListener('click', async () => {
+    const query = humanQueryInput.value.trim();
+    if (!query) {
+      alert('Please enter a message');
+      return;
+    }
+    translationOutput.textContent = 'Loading...';
+
+    try {
+      const response = await fetch('http://localhost:8000/translate_species', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          audio_features: [0.5, 0.7, 0.6],
+          bioelectric_features: [0.4, 0.3, 0.8],
+          environment_features: [0.9, 0.1, 0.2],
+          human_query: query
+        })
+      });
+      const data = await response.json();
+      translationOutput.textContent = data.translation;
+    } catch (error) {
+      translationOutput.textContent = 'Error: ' + error.message;
+    }
+  });
+
+  generateBtn.addEventListener('click', async () => {
+    const query = humanQueryInput.value.trim();
+    if (!query) {
+      alert('Please enter a message');
+      return;
+    }
+    speciesSignalOutput.textContent = 'Loading...';
+
+    try {
+      const response = await fetch('http://localhost:8000/generate_species_signal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ human_query: query })
+      });
+      const data = await response.json();
+      speciesSignalOutput.textContent = data.species_signal;
+    } catch (error) {
+      speciesSignalOutput.textContent = 'Error: ' + error.message;
+    }
+  });
+</script>
+
+</body>
+</html>
